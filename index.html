@@ -126,8 +126,9 @@
   <main class="container">
 
     <header>
-      <h1>Typst and editor demo</h1>
-      <p class="subtitle">Write Typst markup and see the rendered result instantly. (for local version <a href="https://github.com/optdiv/typ-edit-demo/releases/tag/v2" target="_blank">see this</a>.)</p>
+      <h1>Typst and editor demo (online ver)</h1>
+      <p class="subtitle">Write Typst markup and see the rendered result instantly. (for local version <a
+          href="https://github.com/optdiv/typ-edit-demo/releases/tag/v2" target="_blank">see this</a>.)</p>
     </header>
 
     <section class="section">
@@ -146,7 +147,13 @@
       </div>
 
       <div class="preview" id="preview">
-        <div id="loading">Loading...</div>
+        <div id="loading">
+          <div>Loading...</div>
+          <small>
+            The first load may take a little longer while Typst initializes
+            and downloads the required resources (local version should be faster).
+          </small>
+        </div>
       </div>
       <pre id="error"></pre>
     </section>
@@ -203,8 +210,8 @@
 
     input.value = "Hello, this is *Typst*!\n" +
       "$ f(alpha, beta) = alpha^2 + 2 alpha beta + beta^2 = (alpha+ beta)^2 $\n" +
-      "$ integral_0^1 x^2 dif x = 1/3 $\n"; 
-    
+      "$ integral_0^1 x^2 dif x = 1/3 $\n";
+
     const preamble =
       "#set page(width: auto, height: auto, margin: 5pt)\n" +
       "#set align(horizon)\n" +
@@ -221,7 +228,7 @@
         getModule: () =>
           "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-renderer/pkg/typst_ts_renderer_bg.wasm"
       });
-      
+
       let revision = 0;
       let timer;
 
