@@ -121,8 +121,9 @@
   <main class="container">
 
     <header>
-      <h1>Typst Preview</h1>
+      <h1>Typst and editor demo</h1>
       <p class="subtitle">Write Typst markup and see the rendered result instantly.</p>
+      <a href="https://github.com/optdiv/typ-edit-demo/releases/tag/v1" target="_blank">Offline version</a>
     </header>
 
     <section class="section">
@@ -131,7 +132,11 @@
         <span class="hint">Typst syntax</span>
       </div>
 
-      <textarea id="input" spellcheck="false">$ x^2 + y^2 = z^2 $</textarea>
+      <textarea id="input" spellcheck="false">
+        Hello World!
+        - A quick brown fox jumped!
+        - $frac(a + b, c) = sum_(i=1)^n x_i$
+      </textarea>
     </section>
 
     <section class="section">
@@ -195,7 +200,7 @@
 
     const preamble =
       "#set page(width: auto, height: auto, margin: 5pt)\n" +
-      "#set align(center + horizon)\n" +
+      "#set align(horizon)\n" +
       "#set text(size: 2em)\n\n";
 
     document.getElementById("typst").addEventListener("load", () => {
