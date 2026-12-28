@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Typst Formula Preview</title>
+
+  <script type="module"
+    src="https://cdn.jsdelivr.net/npm/@myriaddreamin/typst.ts/dist/esm/contrib/all-in-one-lite.bundle.js" id="typst">
+    </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 16px;
+      font-family: Arial, sans-serif;
+      color: #222;
+    }
+
+    h2 {
+      font-size: 20px;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+
+    h3 {
+      font-size: 14px;
+      font-weight: 500;
+      color: #666;
+      margin: 24px 0 10px;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      height: 130px;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      font: 14px/1.5 monospace;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #777;
+    }
+
+    #preview {
+      min-height: 100px;
+      padding: 20px 12px;
+      border: 1px solid #ddd;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+
+    #preview svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    #error {
+      color: #c00;
+      font: 12px monospace;
+      white-space: pre-wrap;
+    }
+
+
+    .help {
+      margin-top: 28px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #555;
+    }
+
+    .help h3 {
+      margin-bottom: 10px;
+    }
+
+    .help ul {
+      padding-left: 22px;
+      margin: 8px 0;
+    }
+
+    .help li {
+      margin: 5px 0;
+    }
+
+    .help kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      background: #f7f7f7;
+      font: 12px monospace;
+      color: #333;
+    }
+
+    .help code {
+      font: 12px monospace;
+      color: #333;
+    }
+
+    .help a {
+      color: inherit;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <header>
+      <h1>Typst Preview</h1>
+      <p class="subtitle">Write Typst markup and see the rendered result instantly.</p>
+    </header>
+
+    <section class="section">
+      <div class="section-header">
+        <label class="section-title" for="input">Source</label>
+        <span class="hint">Typst syntax</span>
+      </div>
+
+      <textarea id="input" spellcheck="false">$ x^2 + y^2 = z^2 $</textarea>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <span class="section-title">Preview</span>
+        <span class="hint">SVG output</span>
+      </div>
+
+      <div class="preview" id="preview"></div>
+      <pre id="error"></pre>
+    </section>
+
+
+    <div class="help">
+      <h3>Editor features</h3>
+      <ul>
+        <li>Type <kbd>(</kbd>, <kbd>{</kbd>, <kbd>[</kbd> to insert matching pairs.</li>
+        <li>Type <kbd>"</kbd>, <kbd>'</kbd>, <kbd>$</kbd>, or <kbd>`</kbd> to auto-pair.</li>
+        <li>Select text and type an opening character to wrap it.</li>
+        <li>Press <kbd>Space</kbd> between matching pairs to insert two spaces.</li>
+        <li>Type an existing closing character to skip over it.</li>
+        <li>Press <kbd>Backspace</kbd> inside a pair to delete both characters.</li>
+        <li>Press <kbd>Ctrl</kbd> + <kbd>#</kbd> or <kbd>Cmd</kbd> + <kbd>#</kbd> to toggle line comments.</li>
+      </ul>
+    </div>
+
+    <div class="help">
+      <h3>About Typst</h3>
+      <p>
+        <a href="https://typst.app/docs/" target="_blank">Typst</a>
+        is a modern markup-based typesetting system. It provides
+        concise syntax for mathematical notation, text formatting,
+        equations, matrices and more.
+      </p>
+
+      <p>Some examples of Typst mathematical notation:</p>
+
+      <ul>
+        <li><code>$ frac(a + b, c) = sum_(i=1)^n x_i $</code></li>
+        <li><code>$ integral_0^infinity e^(-x^2) dif x = sqrt(pi)/2 $</code></li>
+        <li><code>$ mat(a, b; c, d)^(-1) = frac(1, ad-bc) mat(d, -b; -c, a) $</code></li>
+        <li><code>$ nabla times (nabla times E) = nabla (nabla dot E) - nabla^2 E $</code></li>
+      </ul>
+
+      <p>
+        Mathematical expressions are enclosed in <code>$...$</code>.
+        Use <code>_</code> for subscripts, <code>^</code> for
+        superscripts, and functions such as <code>frac</code>,
+        <code>sqrt</code>, <code>sum</code> and <code>integral</code>
+        for mathematical structures.
+      </p>
+    </div>
+
+
+  </main>
+
+  <script>
+    const input = document.getElementById("input");
+    const preview = document.getElementById("preview");
+    const error = document.getElementById("error");
+
+    const preamble =
+      "#set page(width: auto, height: auto, margin: 5pt)\n" +
+      "#set align(center + horizon)\n" +
+      "#set text(size: 2em)\n\n";
+
+    document.getElementById("typst").addEventListener("load", () => {
+      $typst.setCompilerInitOptions({
+        getModule: () =>
+          "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler/pkg/typst_ts_web_compiler_bg.wasm"
+      });
+
+      // Initialize Typst renderer
+      $typst.setRendererInitOptions({
+        getModule: () =>
+          "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-renderer/pkg/typst_ts_renderer_bg.wasm"
+      });
+      
+      let revision = 0;
+      let timer;
+
+      async function render() {
+        const current = ++revision;
+
+        try {
+          const svg = await $typst.svg({
+            mainContent: preamble + input.value
+          });
+
+          if (current !== revision) return;
+
+          preview.innerHTML = svg;
+          error.textContent = "";
+        } catch (e) {
+          if (current !== revision) return;
+          error.textContent = e.message || String(e);
+        }
+      }
+
+      input.addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(render, 25);
+      });
+
+      render();
+    });
+
+
+    const pairs = {
+      "(": ")",
+      "{": "}",
+      "[": "]",
+      '"': '"',
+      "'": "'",
+      "$": "$",
+      "`": "`",
+    };
+
+    function textEditorBeforeInput(e) {
+      if (e.inputType !== "insertText" || !e.data) return;
+
+      const editor = e.target;
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      const value = editor.value;
+
+      // Auto-space inside matching pairs
+      if (
+        e.data === " " &&
+        start === end &&
+        start > 0 &&
+        start < value.length &&
+        pairs[value[start - 1]] === value[start]
+      ) {
+        e.preventDefault();
+
+        document.execCommand("insertText", false, "  ");
+        editor.setSelectionRange(start + 1, start + 1);
+        return;
+      }
+
+      // Skip existing closing characters
+      if (
+        start === end &&
+        pairs[value[start - 1]] === e.data &&
+        value[start] === e.data
+      ) {
+        e.preventDefault();
+        editor.setSelectionRange(start + 1, start + 1);
+        return;
+      }
+
+      // Auto-pair opening characters
+      const closing = pairs[e.data];
+      if (!closing) return;
+
+      // Don't auto-close escaped opening characters
+      let backslashCount = 0;
+
+      for (
+        let i = start - 1;
+        i >= 0 && value[i] === "\\";
+        i--
+      ) {
+        backslashCount++;
+      }
+
+      if (backslashCount % 2 === 1) return;
+
+      e.preventDefault();
+
+      // Wrap selected text or insert empty pair
+      const selectedText = value.substring(start, end);
+      const insertedText = e.data + selectedText + closing;
+
+      document.execCommand("insertText", false, insertedText);
+
+      if (start !== end) {
+        editor.setSelectionRange(start + 1, end + 1);
+      } else {
+        editor.setSelectionRange(start + 1, start + 1);
+      }
+    }
+
+    function textEditorKeyDown(e) {
+      const editor = e.target;
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      const value = editor.value;
+
+      // Toggle line comments with Ctrl + # or Cmd + #
+      if ((e.ctrlKey || e.metaKey) && e.key === "#") {
+        e.preventDefault();
+
+        const lineStart =
+          value.lastIndexOf("\n", start - 1) + 1;
+
+        let lineEnd = value.indexOf("\n", end);
+        if (lineEnd === -1) lineEnd = value.length;
+
+        const lines = value
+          .substring(lineStart, lineEnd)
+          .split("\n");
+
+        const nonEmptyLines = lines.filter(
+          line => line.trim().length > 0
+        );
+
+        const allCommented =
+          nonEmptyLines.length > 0 &&
+          nonEmptyLines.every(line => /^\s*\/\//.test(line));
+
+        const updatedLines = lines.map(line => {
+          if (!line.trim()) return line;
+
+          if (allCommented) {
+            return line.replace(/^(\s*)\/\/ ?/, "$1");
+          }
+
+          return line.replace(/^(\s*)/, "$1// ");
+        });
+
+        const updatedText = updatedLines.join("\n");
+
+        editor.setSelectionRange(lineStart, lineEnd);
+        document.execCommand("insertText", false, updatedText);
+
+        // Restore cursor or selection
+        if (start === end) {
+          const adjustment =
+            updatedText.length - (lineEnd - lineStart);
+
+          const newPosition = start + adjustment;
+          editor.setSelectionRange(newPosition, newPosition);
+        } else {
+          const firstLineBefore = lines[0];
+          const firstLineAfter = updatedLines[0];
+
+          const selectionAdjustment =
+            firstLineAfter.length - firstLineBefore.length;
+
+          editor.setSelectionRange(
+            start + selectionAdjustment,
+            end + (updatedText.length - (lineEnd - lineStart))
+          );
+        }
+
+        return;
+      }
+
+      // Delete matching bracket pair on Backspace
+      if (e.key === "Backspace") {
+        if (start !== end || start === 0) return;
+
+        const opening = value[start - 1];
+        const closing = pairs[opening];
+
+        if (!closing) return;
+
+        let closingIndex = start;
+
+        while (
+          closingIndex < value.length &&
+          value[closingIndex] === " "
+        ) {
+          closingIndex++;
+        }
+
+        if (value[closingIndex] === closing) {
+          e.preventDefault();
+
+          editor.setSelectionRange(
+            start - 1,
+            closingIndex + 1
+          );
+
+          document.execCommand("insertText", false, "");
+
+          editor.setSelectionRange(start - 1, start - 1);
+        }
+      }
+    }
+
+
+    input.addEventListener(
+      "beforeinput",
+      textEditorBeforeInput
+    );
+
+    input.addEventListener(
+      "keydown",
+      textEditorKeyDown
+    );
+  </script>
+
+
+</body>
+
+</html>
