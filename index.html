@@ -131,11 +131,7 @@
         <span class="hint">Typst syntax</span>
       </div>
 
-      <textarea id="input" spellcheck="false">
-        Hello World!
-        - A quick brown fox jumped!
-        - $frac(a + b, c) = sum_(i=1)^n x_i$
-      </textarea>
+      <textarea id="input" spellcheck="false">Hello World!<br>- A quick brown fox jumped!<br>- $frac(a + b, c) = sum_(i=1)^n x_i$</textarea>
     </section>
 
     <section class="section">
@@ -280,7 +276,7 @@
       // Skip existing closing characters
       if (
         start === end &&
-        pairs[value[start - 1]] === e.data &&
+        // pairs[value[start - 1]] === e.data &&
         value[start] === e.data
       ) {
         e.preventDefault();
