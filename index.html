@@ -296,7 +296,7 @@
       // Skip existing closing characters
       if (
         start === end &&
-        // pairs[value[start - 1]] === e.data &&
+        Object.values(pairs).includes(e.data) &&
         value[start] === e.data
       ) {
         e.preventDefault();
